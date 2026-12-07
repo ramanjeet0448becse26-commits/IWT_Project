@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A student-friendly home for course notes, revision sheets, and course questions.">
+  <title>StudyDesk — Notes for every class</title>
+  <style>
+    :root {
+      --ink: #172b2a;
+      --muted: #657572;
+      --paper: #f7f7f1;
+      --white: #fffefa;
+      --line: #e2e7dd;
+      --green: #174e43;
+      --green-2: #dff0e4;
+      --lime: #d8f36a;
+      --coral: #ff8064;
+      --blue: #dceaff;
+      --lavender: #eee8ff;
+      --shadow: 0 18px 50px rgba(27, 52, 45, .09);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(247, 247, 241, .92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 231, 221, .85);
+    }
+    .topbar-inner { height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { text-decoration: none; display: inline-flex; align-items: center; gap: 11px; font-weight: 850; letter-spacing: -.04em; font-size: 1.08rem; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: var(--green); color: var(--lime); font-size: .9rem; letter-spacing: -.08em; }
+    .nav-links { display: flex; align-items: center; gap: 27px; color: #48605b; font-size: .91rem; font-weight: 650; }
+    .nav-links a { text-decoration: none; transition: color .18s ease; }
+    .nav-links a:hover { color: var(--green); }
+    .nav-cta, .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 999px; background: var(--lime); color: var(--ink); padding: 12px 18px; text-decoration: none; font-weight: 800; box-shadow: 0 7px 18px rgba(216, 243, 106, .22); transition: transform .2s ease, box-shadow .2s ease; }
+    .nav-cta:hover, .button:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(216, 243, 106, .3); }
+    .hero { position: relative; overflow: hidden; background: var(--green); color: white; padding: 72px 0 78px; }
+    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+    .hero::before { width: 410px; height: 410px; right: -120px; top: -205px; border: 1px solid rgba(255,255,255,.15); box-shadow: 0 0 0 45px rgba(255,255,255,.025), 0 0 0 95px rgba(255,255,255,.025); }
+    .hero::after { width: 300px; height: 300px; left: 40%; bottom: -270px; background: rgba(216,243,106,.09); }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); align-items: center; gap: 55px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .13em; font-size: .72rem; font-weight: 850; }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px rgba(216,243,106,.14); }
+    .hero h1 { max-width: 690px; margin: 18px 0 16px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(3rem, 6.2vw, 5.4rem); line-height: .99; letter-spacing: -.055em; font-weight: 500; }
+    .hero h1 em { color: var(--lime); font-weight: 500; }
+    .hero-copy { max-width: 580px; margin: 0; color: #d3e2dc; font-size: 1.05rem; }
+    .search-wrap { display: none; }
+    .search-wrap input { width: 100%; border: 1px solid rgba(255,255,255,.18); outline: 0; border-radius: 15px; background: white; color: var(--ink); padding: 17px 54px 17px 51px; box-shadow: 0 13px 28px rgba(4, 30, 23, .13); }
+    .search-wrap input:focus { box-shadow: 0 0 0 4px rgba(216,243,106,.35), 0 13px 28px rgba(4, 30, 23, .13); }
+    .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #527069; font-size: 1.1rem; }
+    .search-clear { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #667a74; cursor: pointer; padding: 7px 10px; border-radius: 9px; font-weight: 750; }
+    .search-clear:hover { background: #edf3ea; }
+    .search-status { min-height: 24px; margin: 8px 0 0 3px; color: #c5d8d0; font-size: .83rem; }
+    .hero-art { position: relative; min-height: 320px; display: grid; place-items: center; }
+    .orbit { position: absolute; width: 270px; height: 270px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; }
+    .orbit::before, .orbit::after { content: ""; position: absolute; border-radius: 50%; }
+    .orbit::before { width: 12px; height: 12px; background: var(--coral); top: 20px; right: 41px; box-shadow: 0 0 0 8px rgba(255,128,100,.16); }
+    .orbit::after { width: 7px; height: 7px; background: var(--lime); bottom: 34px; left: 18px; }
+    .study-card { position: relative; z-index: 1; width: min(300px, 90%); padding: 23px; transform: rotate(-4deg); border: 1px solid #f0f1e5; border-radius: 20px; background: var(--white); color: var(--ink); box-shadow: 0 28px 60px rgba(5, 30, 22, .26); }
+    .study-card::after { content: ""; position: absolute; z-index: -1; inset: 10px -11px -12px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 20px; background: #c9e5d3; transform: rotate(8deg); }
+    .card-topline { display: flex; align-items: center; justify-content: space-between; color: #71817d; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .card-topline span:last-child { color: #628f4e; font-size: .8rem; letter-spacing: 0; }
+    .study-card h2 { margin: 16px 0 4px; font-family: Georgia, serif; font-size: 1.7rem; font-weight: 500; letter-spacing: -.04em; }
+    .study-card p { margin: 0 0 17px; color: var(--muted); font-size: .83rem; }
+    .progress-track { width: 100%; height: 7px; border-radius: 8px; background: #e9eee6; overflow: hidden; }
+    .progress-track span { display: block; width: 68%; height: 100%; border-radius: inherit; background: #73aa63; }
+    .plan-list { display: grid; gap: 10px; margin-top: 17px; }
+    .plan-row { display: flex; align-items: center; gap: 10px; font-size: .8rem; font-weight: 650; }
+    .plan-check { width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid #d6e1d3; border-radius: 7px; color: #51854b; background: #f1f7ec; font-size: .7rem; }
+    .plan-row:last-child .plan-check { color: #85938b; background: #f8f8f3; }
+    .hero-sticker { position: absolute; top: 18px; right: 4px; display: grid; place-items: center; width: 69px; height: 69px; border-radius: 50%; background: var(--coral); color: #40241f; font-size: .67rem; font-weight: 900; line-height: 1.15; text-align: center; transform: rotate(9deg); }
+    .quick-strip { padding: 25px 0; border-bottom: 1px solid var(--line); background: #fffefa; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+    .quick-item { display: flex; align-items: center; gap: 12px; padding: 5px 10px; }
+    .quick-icon { display: grid; place-items: center; flex: 0 0 39px; height: 39px; border-radius: 13px; font-size: 1.05rem; }
+    .quick-item:nth-child(1) .quick-icon { background: var(--green-2); }
+    .quick-item:nth-child(2) .quick-icon { background: #fff0df; }
+    .quick-item:nth-child(3) .quick-icon { background: var(--blue); }
+    .quick-item:nth-child(4) .quick-icon { background: var(--lavender); }
+    .quick-item strong { display: block; font-size: .87rem; line-height: 1.3; }
+    .quick-item small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; }
+    main { padding-bottom: 65px; }
+    .section { padding: 76px 0 0; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 27px; }
+    .kicker { margin: 0 0 7px; color: #6b8b55; font-size: .73rem; letter-spacing: .14em; font-weight: 900; text-transform: uppercase; }
+    .section-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.05em; font-weight: 500; }
+    .section-heading p { max-width: 440px; margin: 0; color: var(--muted); font-size: .93rem; }
+    .subject-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+    .subject-card { position: relative; overflow: hidden; min-height: 224px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: 0 4px 15px rgba(31,60,51,.025); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .subject-card:hover { transform: translateY(-4px); border-color: #c6d5c4; box-shadow: var(--shadow); }
+    .subject-top { display: flex; align-items: center; justify-content: space-between; text-decoration: none; }
+    .subject-number { color: #9aa9a0; font-size: .74rem; font-weight: 850; letter-spacing: .1em; }
+    .subject-arrow { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 50%; color: #5e736d; transition: transform .2s ease; }
+    .subject-card:hover .subject-arrow { transform: translate(2px,-2px); }
+    .subject-card h3 { margin: 22px 0 3px; font-size: 1.62rem; line-height: 1.1; letter-spacing: -.04em; }
+    .subject-card p { margin: 0; color: var(--muted); font-size: .82rem; }
+    .subject-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 17px; }
+    .subject-chips a { border: 1px solid #e5e9e0; border-radius: 999px; padding: 5px 9px; color: #50645d; font-size: .68rem; font-weight: 750; text-decoration: none; transition: background .15s ease, border .15s ease; }
+    .subject-chips a:hover { border-color: #bdd2bf; background: #edf5e9; }
+    .subject-card.lac-card { background: var(--white); border-color: var(--line); }
+    .subject-card.lac-card .subject-chips a { background: rgba(255,255,255,.62); }
+    .filter-note { margin: 17px 0 0; color: var(--muted); font-size: .82rem; }
+    .subject-detail { margin-top: 56px; scroll-margin-top: 92px; }
+    #cho {max-width: 1160px;margin-left: auto;margin-right: auto;border-top: 1px solid var(--line);padding-top: 56px;}
+    .subject-title { display: flex; align-items: center; gap: 15px; margin: 0 0 19px; }
+    .subject-badge { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 17px; background: var(--green); color: white; font-size: .76rem; font-weight: 900; letter-spacing: .02em; }
+    .subject-title h3 { margin: 0; font-size: 1.35rem; letter-spacing: -.03em; }
+    .subject-title p { margin: 2px 0 0; color: var(--muted); font-size: .83rem; }
+    .subject-menu { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 15px; }
+    .subject-menu a { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,254,250,.8); color: #425a54; text-decoration: none; font-size: .79rem; font-weight: 750; transition: all .16s ease; }
+    .subject-menu a:hover { color: var(--green); border-color: #aec8b0; background: #eaf4e9; }
+    .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+    .category-card { min-height: 145px; padding: 17px; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,254,250,.77); scroll-margin-top: 100px; }
+    .category-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .category-label h4 { margin: 0; font-size: .94rem; letter-spacing: -.02em; }
+    .category-label span { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 10px; background: #e8f1e5; font-size: .93rem; }
+    .category-card p { margin: 11px 0 14px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+    .small-link { display: inline-flex; align-items: center; gap: 6px; color: #285b4c; font-size: .76rem; font-weight: 850; text-decoration: none; }
+    .small-link:hover { text-decoration: underline; }
+    .subject-detail + .subject-detail { border-top: 1px solid var(--line); padding-top: 37px; }
+    .coding-section { margin-top: 72px; padding: 58px 0 62px; background: #eaf1e8; }
+    .coding-section .section-heading { margin-bottom: 25px; }
+    .toolkit-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+    .toolkit-card { padding: 21px; border: 1px solid #dbe4d8; border-radius: 20px; background: var(--white); scroll-margin-top: 100px; }
+    .toolkit-head { display: flex; align-items: center; gap: 11px; margin-bottom: 13px; }
+    .toolkit-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--green); color: var(--lime); font-size: .82rem; font-weight: 900; }
+    .toolkit-head h3 { margin: 0; font-size: 1.05rem; letter-spacing: -.03em; }
+    .toolkit-card p { color: var(--muted); font-size: .82rem; margin: 0 0 13px; }
+    pre { overflow-x: auto; margin: 0; padding: 14px; border-radius: 13px; background: #18342f; color: #e7f4d5; font: .76rem/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .toolkit-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; color: #73817b; font-size: .72rem; }
+    .pill { border-radius: 999px; background: #eef5e8; color: #4a6c4b; padding: 4px 9px; font-weight: 800; }
+    .extras-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .extra-panel { padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); }
+    .extra-panel h3 { margin: 0 0 6px; font-size: 1.15rem; letter-spacing: -.03em; }
+    .extra-panel > p { margin: 0 0 17px; color: var(--muted); font-size: .83rem; }
+    .manual-list { display: grid; gap: 9px; }
+    .manual-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 11px 12px; border: 1px solid #edf0e8; border-radius: 12px; background: #fbfcf8; }
+    .manual-row strong { display: block; font-size: .82rem; }
+    .manual-row small { display: block; color: var(--muted); font-size: .72rem; }
+    .manual-row a { flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850; text-decoration: none; }
+    .question { padding: 13px 0; border-top: 1px solid #edf0e8; }
+    .question:first-of-type { border-top: 0; padding-top: 0; }
+    .question summary { cursor: pointer; font-size: .82rem; font-weight: 750; }
+    .question p { margin: 8px 0 0; color: #50704f; font-size: .78rem; }
+    footer { padding: 30px 0; border-top: 1px solid var(--line); color: #71807a; font-size: .78rem; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .footer-links { display: flex; gap: 17px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--green); }
+    .hidden-by-search { display: none !important; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: minmax(0,1fr) minmax(250px,.75fr); gap: 20px; }
+      .subject-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .quick-grid { grid-template-columns: repeat(2,1fr); }
+      .toolkit-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: min(100% - 28px, 520px); }
+      .topbar-inner { height: 64px; }
+      /* Compact header so every control stays inside narrow screens */
+      .topbar-inner { gap: 6px; }
+      .brand { gap: 7px; font-size: .88rem; white-space: nowrap; }
+      .brand-mark { width: 32px; height: 32px; border-radius: 11px; }
+      .nav-links { display: none; }
+      .theme-toggle { padding: 7px 8px; font-size: .68rem; }
+      .nav-cta {
+        padding: 7px 9px;
+        font-size: .68rem;
+        gap: 4px;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      .hero { padding: 55px 0 56px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: clamp(2.85rem, 13vw, 4.2rem); }
+      .hero-copy { font-size: .94rem; }
+      .hero-art { min-height: 275px; margin-top: 7px; }
+      .orbit { width: 238px; height: 238px; }
+      .hero-sticker { right: 7%; top: 2px; }
+      .quick-grid { gap: 9px 2px; }
+      .quick-item { padding: 5px 2px; gap: 8px; }
+      .quick-item small { font-size: .67rem; }
+      .quick-icon { flex-basis: 34px; height: 34px; border-radius: 11px; }
+      .section { padding-top: 58px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 10px; }
+      .subject-grid { gap: 10px; }
+      .subject-card { min-height: 203px; padding: 15px; border-radius: 17px; }
+      .subject-card h3 { font-size: 1.42rem; margin-top: 16px; }
+      .subject-chips { gap: 5px; margin-top: 12px; }
+      .subject-chips a { font-size: .63rem; padding: 5px 7px; }
+      .category-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .category-card { padding: 13px; min-height: 156px; }
+      .category-card p { font-size: .73rem; }
+      .extras-grid { grid-template-columns: 1fr; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 360px) {
+      .topbar-inner { gap: 4px; }
+      .brand { font-size: .82rem; gap: 5px; }
+      .brand-mark { width: 29px; height: 29px; }
+      .theme-toggle { padding: 6px 6px; font-size: .64rem; }
+      .nav-cta { padding: 6px 7px; font-size: .64rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+        /* DARK AND LIGHT MODE */
+
+    /* Theme toggle button */
+    .theme-toggle {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 750;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      background: var(--green-2);
+    }
+
+    /* Smooth theme transition */
+    body,
+    .topbar,
+    .quick-strip,
+    .subject-card,
+    .category-card,
+    .toolkit-card,
+    .extra-panel,
+    .manual-row,
+    .subject-menu a,
+    footer {
+      transition: background-color 0.25s ease,
+                  color 0.25s ease,
+                  border-color 0.25s ease;
+    }
+
+    /* DARK THEME */
+    body.dark-mode {
+      --ink: #e5eee9;
+      --muted: #a3b5ad;
+      --paper: #101a18;
+      --white: #1b2925;
+      --line: #34453e;
+      --green: #102d27;
+      --green-2: #29483b;
+      --lime: #d8f36a;
+
+      color: var(--ink);
+    }
+
+    /* Navigation */
+    body.dark-mode .topbar {
+      background: rgba(16, 26, 24, 0.94);
+      border-color: var(--line);
+    }
+
+    body.dark-mode .nav-links {
+      color: #c0d0c8;
+    }
+
+    body.dark-mode .nav-links a:hover {
+      color: var(--lime);
+    }
+
+    /* Main resource sections */
+    body.dark-mode .quick-strip {
+      background: #17231f;
+    }
+
+    body.dark-mode .subject-card,
+    body.dark-mode .category-card,
+    body.dark-mode .toolkit-card,
+    body.dark-mode .extra-panel {
+      background: var(--white);
+      border-color: var(--line);
+    }
+
+    /* Subject links */
+    body.dark-mode .subject-chips a {
+      color: #c6d6ce;
+      border-color: var(--line);
+    }
+
+    body.dark-mode .subject-chips a:hover {
+      background: #29483b;
+    }
+
+    body.dark-mode .subject-menu a {
+      background: #1b2925;
+      color: #d5e5dc;
+      border-color: var(--line);
+    }
+
+    body.dark-mode .subject-menu a:hover {
+      background: #29483b;
+      color: var(--lime);
+    }
+
+    /* Category icons */
+    body.dark-mode .category-label span {
+      background: #29483b;
+    }
+
+    /* Coding section */
+    body.dark-mode .coding-section {
+      background: #172722;
+    }
+
+    body.dark-mode .toolkit-card {
+      border-color: var(--line);
+    }
+
+    /* Manual and PDF rows */
+    body.dark-mode .manual-row {
+      background: #24332e;
+      border-color: #34453e;
+      color: var(--ink);
+    }
+
+    body.dark-mode .manual-row a,
+    body.dark-mode .small-link {
+      color: #b6e6a1;
+    }
+
+    /* Questions and extra content */
+    body.dark-mode .question {
+      border-color: var(--line);
+    }
+
+    body.dark-mode .question p {
+      color: #b6d5b4;
+    }
+
+    body.dark-mode .manual-row small {
+      color: var(--muted);
+    }
+
+    /* Text and footer */
+    body.dark-mode .kicker {
+      color: #b6d58b;
+    }
+
+    body.dark-mode .subject-arrow {
+      color: #c5d5cc;
+      border-color: var(--line);
+    }
+
+    body.dark-mode footer {
+      color: #a3b5ad;
+      border-color: var(--line);
+    }
+
+    body.dark-mode .footer-links a:hover {
+      color: var(--lime);
+    }
+
+    /* Toggle button in dark mode */
+    body.dark-mode .theme-toggle {
+      background: #24332e;
+      color: #e5eee9;
+      border-color: #52665b;
+    }
+
+    body.dark-mode .theme-toggle:hover {
+      background: #344b40;
+    }
+
+    /* Mobile navigation */
+    @media (max-width: 650px) {
+      .theme-toggle {
+        padding: 8px 9px;
+        font-size: 0.7rem;
+      }
+
+      .topbar-inner {
+        gap: 8px;
+      }
+    }
+
+
+    /* DARK MODE POLISH: HERO STUDY CARD, BUTTONS AND RESOURCE ICONS */
+
+    /* Study plan card */
+    body.dark-mode .study-card {
+      background: #183D33;
+      color: #E5F5ED;
+      border-color: #42665A;
+    }
+
+    body.dark-mode .study-card::after {
+      background: #244A3D;
+      border-color: rgba(255,255,255,.2);
+    }
+
+    body.dark-mode .card-topline { color: #B7CEC2; }
+    body.dark-mode .card-topline span:last-child { color: #B8E6CF; }
+    body.dark-mode .study-card h2 { color: #F0F7F2; }
+    body.dark-mode .study-card p { color: #C3D8CE; }
+    body.dark-mode .progress-track { background: #34564A; }
+    body.dark-mode .progress-track span { background: #70D69A; }
+    body.dark-mode .plan-check {
+      background: #294F40;
+      border-color: #527664;
+      color: #B8E6CF;
+    }
+    body.dark-mode .plan-row:last-child .plan-check {
+      background: #243D34;
+      color: #A6B9AE;
+      border-color: #456052;
+    }
+
+    /* Top navigation call-to-action */
+    body.dark-mode .nav-cta {
+      color: #172b2a;
+      background: #d8f36a;
+      box-shadow: 0 5px 15px rgba(216,243,106,.12);
+    }
+    body.dark-mode .nav-cta:hover {
+      background: #c8e65c;
+      color: #172b2a;
+    }
+
+    /* Quick-strip icons and labels */
+    body.dark-mode .quick-strip { background: #172722; }
+    body.dark-mode .quick-item:nth-child(1) .quick-icon {
+      background: #29483b;
+      color: #b8e6cf;
+    }
+    body.dark-mode .quick-item:nth-child(2) .quick-icon {
+      background: #493b2c;
+      color: #ffd09b;
+    }
+    body.dark-mode .quick-item:nth-child(3) .quick-icon {
+      background: #293e50;
+      color: #b5d8ff;
+    }
+    body.dark-mode .quick-item:nth-child(4) .quick-icon {
+      background: #403653;
+      color: #d8c5ff;
+    }
+    body.dark-mode .quick-item strong { color: #e5eee9; }
+    body.dark-mode .quick-item small { color: #a3b5ad; }
+
+    /* Keep LAC chips consistent with every other subject card */
+    body.dark-mode .subject-card.lac-card .subject-chips a {
+      background: #29483b;
+      color: #c6d6ce;
+      border-color: #34453e;
+    }
+    body.dark-mode .subject-card.lac-card .subject-chips a:hover {
+      background: #29483b;
+      color: #c6d6ce;
+      border-color: #34453e;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- EDIT: Change the site name in the title and brand below. -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="StudyDesk home"><span class="brand-mark">SD</span><span>StudyDesk</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#subjects">Subjects</a>
+              </nav>
+              <button id="theme-toggle" class="theme-toggle" type="button">
+        🌙 Dark Mode
+      </button>
+      <a class="nav-cta" href="#subjects">Explore library <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Your friendly study space</div>
+        <h1>Good notes.<br><em>Less</em> last-minute stress.</h1>
+        <p class="hero-copy">Find course notes, quick revision sheets and questions—all in one easy place.</p>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="library-search" type="search" placeholder="Search subjects, notes, C, HTML, Linux…" aria-label="Search study resources">
+          <button class="search-clear" id="clear-search" type="button" aria-label="Clear search">Clear</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="A sample study plan illustration">
+        <div class="orbit"></div>
+        <div class="hero-sticker">small steps<br>add up!</div>
+        <div class="study-card">
+          <div class="card-topline"><span>My study plan</span><span>● This week</span></div>
+          <h2>One thing at a time.</h2>
+          <p>A little review today makes tomorrow easier.</p>
+          <div class="progress-track" aria-label="Study plan progress"><span></span></div>
+          <div class="plan-list">
+            <div class="plan-row"><span class="plan-check">✓</span> Review lecture notes</div>
+            <div class="plan-row"><span class="plan-check">✓</span> Review a lecture topic</div>
+            <div class="plan-row"><span class="plan-check">·</span> Answer an LAC question</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quick-strip" aria-label="Resource types">
+    <div class="wrap quick-grid">
+      <div class="quick-item"><span class="quick-icon" aria-hidden="true">▤</span><span><strong>Clear notes</strong><small>Learn one topic at a time</small></span></div>
+      <div class="quick-item"><span class="quick-icon" aria-hidden="true">✎</span><span><strong>Revision sheets</strong><small>Review key points quickly</small></span></div>
+      <div class="quick-item"><span class="quick-icon" aria-hidden="true">&lt;/&gt;</span><span><strong>Course resources</strong><small>Browse by subject</small></span></div>
+      <div class="quick-item"><span class="quick-icon" aria-hidden="true">☑</span><span><strong>Questions</strong><small>Check what you remember</small></span></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="section" id="subjects">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="kicker">Start with a subject</p><h2>Your course library</h2></div>
+          <p>Choose a subject to jump straight to its learning materials.</p>
+        </div>
+        <div class="subject-grid" id="subject-grid">
+          <article class="subject-card searchable" data-search="SPC subject notes extra's">
+            <a class="subject-top" href="#spc" aria-label="Open SPC resources"><span class="subject-number">SUBJECT 01</span><span class="subject-arrow" aria-hidden="true">↗</span></a>
+            <h3>SPC</h3><p>Course notes & revision</p>
+            <nav class="subject-chips" aria-label="SPC resource links"><a href="#spc-notes">Notes</a><a href="#spc-extras">Extra's</a></nav>
+          </article>
+          <article class="subject-card searchable" data-search="FCS subject notes extra's lab manual lab manuals">
+            <a class="subject-top" href="#fcs" aria-label="Open FCS resources"><span class="subject-number">SUBJECT 02</span><span class="subject-arrow" aria-hidden="true">↗</span></a>
+            <h3>FCS</h3><p>Core concepts & revision</p>
+            <nav class="subject-chips" aria-label="FCS resource links"><a href="#fcs-notes">Notes</a><a href="#fcs-extras">Extra's</a><a href="#fcs-lab-manual">Lab Manual</a></nav>
+          </article>
+          <article class="subject-card searchable" data-search="IWT subject notes extra's">
+            <a class="subject-top" href="#iwt" aria-label="Open IWT resources"><span class="subject-number">SUBJECT 03</span><span class="subject-arrow" aria-hidden="true">↗</span></a>
+            <h3>IWT</h3><p>Web topics & notes</p>
+            <nav class="subject-chips" aria-label="IWT resource links"><a href="#iwt-notes">Notes</a><a href="#iwt-html">HTML codes</a><a href="#iwt-extras">Extra's</a></nav>
+          </article>
+          <article class="subject-card lac-card searchable" data-search="LAC subject questions MCQ revision extra's">
+            <a class="subject-top" href="#lac" aria-label="Open LAC resources"><span class="subject-number">SUBJECT 04</span><span class="subject-arrow" aria-hidden="true">↗</span></a>
+            <h3>LAC</h3><p>Questions & revision</p>
+            <nav class="subject-chips" aria-label="LAC resource links"><a href="#lac-questions">Questions</a><a href="#lac-extras">Extra's</a></nav>
+          </article>
+          <article class="subject-card searchable" data-search="CHO subject PDF">
+            <a class="subject-top" href="#cho" aria-label="Open CHO resources"><span class="subject-number">Extra's</span><span class="subject-arrow" aria-hidden="true">↗</span></a>
+            <h3>CHO</h3><p>CHO's of every subjects</p>
+            <nav class="subject-chips" aria-label="CHO resource links"><a href="#cho-pdfs">PDFs</a></nav>
+          </article>
+        </div>
+        <p class="filter-note" id="filter-note">Quick links across your subjects. Open a subject card to browse its resources.</p>
+
+        <!-- EDIT: Copy a subject block to add another course. Change its id and the links that point to it. -->
+        <section class="subject-detail" id="spc">
+          <div class="subject-title"><span class="subject-badge">SPC</span><div><h3>SPC resources</h3><p>Pick a format to find what you need.</p></div></div>
+          <nav class="subject-menu" aria-label="SPC resource categories"><a href="#spc-notes">1. Notes</a><a href="#spc-extras">2. Extra's</a></nav>
+          <div class="category-grid">
+            <article class="category-card" id="spc-notes" style="grid-column: 1 / -1;">
+            <div class="category-label"><h4>Notes</h4><span>▤</span></div>
+            <p>Browse SPC lecture PDFs. Each note opens in a new tab.</p>
+            <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <a class="manual-row" href="study-files/SPC/Notes/1. Lect 1-2 SPC_Problem Solving.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1. Lect 1-2 SPC_Problem Solving.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 1–2 · Problem Solving</strong><small>1. Lect 1-2 SPC_Problem Solving.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/2. Lect 3-4 SPC_Flowcharts, PseudoCode.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2. Lect 3-4 SPC_Flowcharts, PseudoCode.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 3–4 · Flowcharts &amp; PseudoCode</strong><small>2. Lect 3-4 SPC_Flowcharts, PseudoCode.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/3. Lect 5 SPC_Introduction to C Programming.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 3. Lect 5 SPC_Introduction to C Programming.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 5 · Introduction to C Programming</strong><small>3. Lect 5 SPC_Introduction to C Programming.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/4. Lect 6-7 SPC_Basics of C Programming.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 4. Lect 6-7 SPC_Basics of C Programming.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 6–7 · Basics of C Programming</strong><small>4. Lect 6-7 SPC_Basics of C Programming.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/5. Lect 6 SPC_Data Types in C.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 5. Lect 6 SPC_Data Types in C.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 6 · Data Types in C</strong><small>5. Lect 6 SPC_Data Types in C.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/6. Lect 6 SPC_Basic Input-Output.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 6. Lect 6 SPC_Basic Input-Output.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 6 · Basic Input-Output</strong><small>6. Lect 6 SPC_Basic Input-Output.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/7. Lect 7 SPC_C Program Organization.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 7. Lect 7 SPC_C Program Organization.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 7 · C Program Organization</strong><small>7. Lect 7 SPC_C Program Organization.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/8. Lect 8-9 SPC_Operators in C.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 8. Lect 8-9 SPC_Operators in C.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 8–9 · Operators in C</strong><small>8. Lect 8-9 SPC_Operators in C.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/9. Lect 10-11 SPC_Program Debugging &amp; Testing.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 9. Lect 10-11 SPC_Program Debugging &amp; Testing.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 10–11 · Program Debugging &amp; Testing</strong><small>9. Lect 10-11 SPC_Program Debugging &amp; Testing.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/10. Lect 12 SPC_Bitwise, sizeof() Operator.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 10. Lect 12 SPC_Bitwise, sizeof() Operator.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 12 · Bitwise, sizeof() Operator</strong><small>10. Lect 12 SPC_Bitwise, sizeof() Operator.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/11. Lect 13-15 SPC_Decision Making.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 11. Lect 13-15 SPC_Decision Making.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 13-15 SP Decision Making.pdf</strong><small>11. Lect 13-15 SPC Decision Making.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/12. Lect 16-18 SPC_Iterative Statements.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 12. Lect 16-18 SPC_Iterative Statements.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 16-18 SPC Iterative Statements.pdf</strong><small>12. Lect 16-18 SPC Iterative Statements.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Notes/13. Lect 19-20 SPC_Pattern Programming.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 13. Lect 19-20 SPC_Pattern Programming.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Lect 19-20 SPC Pattern Programming.pdf</strong><small>13. Lect 19-20 SPC Pattern Programming.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+            </div>
+          </article>
+            <article class="category-card" id="spc-extras" style="grid-column: 1 / -1;">
+            <div class="category-label"><h4>Extra's</h4><span>✎</span></div>
+            <p>Keep concise revision pages and key definitions together.</p>
+            <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <a class="manual-row" href="study-files/SPC/Extras/1.CAT1 SPC C Programming Ques Bank.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1.CAT1 SPC C Programming Ques Bank in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>1.CAT1 SPC C Programming Ques Bank</strong><small>1.CAT1 SPC C Programming Ques Bank.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Extras/2.CAT3 SPC Complete Notes.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2.CAT3 SPC Complete Notes in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>2.CAT3 SPC Complete Notes</strong><small>2.CAT3 SPC Complete Notes.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/SPC/Extras/3.CAT3 SPC Question Bank.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 3.CAT3 SPC Question Bank in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>3.CAT3 SPC Question Bank</strong><small>3.CAT3 SPC Question Bank.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+            </div>
+          </article>
+            
+
+</div>
+        </section>
+
+        <section class="subject-detail" id="fcs">
+          <div class="subject-title"><span class="subject-badge">FCS</span><div><h3>FCS resources</h3><p>Keep important concepts and exam prep in one place.</p></div></div>
+          <nav class="subject-menu" aria-label="FCS resource categories"><a href="#fcs-notes">1. Notes</a><a href="#fcs-lab-manual">2. Lab Manual</a><a href="#fcs-extras">3. Extra's</a></nav>
+          <div class="category-grid">
+            <article class="category-card" id="fcs-notes" style="grid-column: 1 / -1;">
+              <div class="category-label"><h4>Notes</h4><span>▤</span></div>
+              <p>Browse the 4 FCS PowerPoint notes. Each file opens in a new tab.</p>
+              <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <a class="manual-row" href="study-files/FCS/Notes/1. Unit1.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1. Unit1 in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>1. Unit1</strong><small>1. Unit1</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/Notes/2. Unit1 (updated).pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2. Unit1 (updated) in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>2. Unit1 (updated)</strong><small>2. Unit1 (updated)</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/Notes/3. Unit2.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 3. Unit2 in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>3. Unit2</strong><small>3. Unit2</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/Notes/4. Unit2 (updated).pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 4. Unit2 (updated) in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>4. Unit2 (updated)</strong><small>4. Unit2 (updated)</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/Notes/5.Unit 3 (Part 1).pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 5.Unit 3 (Part 1) in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>5.Unit 3 (Part 1)</strong><small>5.Unit 3 (Part 1)</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/Notes/6.Unit 3 (Part 2).pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 6.Unit 3 (Part 2) in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>6.Unit 3 (Part 2)</strong><small>6.Unit 3 (Part 2)</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/Notes/7.Unit 4 (Part 1).pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 7.Unit 4 (Part 1) in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>7.Unit 4 (Part 1)</strong><small>7.Unit 4 (Part 1).pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/Notes/8.Unit 4.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 8.Unit 4 in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>8.Unit 4</strong><small>8.Unit 4.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+              </div>
+            </article>
+            <article class="category-card" id="fcs-lab-manual" style="grid-column: 1 / -1;">
+              <div class="category-label"><h4>Lab Manual</h4><span>✎</span></div>
+              <p>Browse FCS practical instructions and experiment sheets.</p>
+              <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <a class="manual-row" href="study-files/FCS/labmanual/1.Lab manual of Fundamental of Computer Science.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1.Lab manual of Fundamental of Computer Science in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>1.Lab manual of Fundamental of Computer Science</strong><small>1.Lab manual of Fundamental of Computer Science</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/2.Lab manual 1 of FCS.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2.Lab manual 1 of FCS in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>2.Lab manual 1 of FCS</strong><small>2.Lab manual 1 of FCS</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/3.Lab Manual 2.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 3.Lab Manual 2 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>3.Lab Manual 2</strong><small>3.Lab Manual 2</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/4.Lab Manual 3.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 4.Lab Manual 3 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>4.Lab Manual 3</strong><small>4.Lab Manual 3</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/5.Lab Manual 4.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 5.Lab Manual 4 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>5.Lab Manual 4</strong><small>5.Lab Manual 4</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/6.Lab manual 5.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 6.Lab manual 5 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>6.Lab manual 5</strong><small>6.Lab manual 5</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/7.Helping file for manual 5.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 7.Helping file for manual 5 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>7.Helping file for manual 5</strong><small>7.Helping file for manual 5</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/8.Lab Manual 6.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 8.Lab Manual 6 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>8.Lab Manual 6</strong><small>8.Lab Manual 6</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/9.Lab Manual 7.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open .Lab Manual 7 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>9.Lab Manual 7</strong><small>9.Lab Manual 7.pdf</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/10.Lab Manual 8.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 10.Lab Manual 8 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>10.Lab Manual 8</strong><small>10.Lab Manual 8.pdf</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/labmanual/11.Lab Manual 9.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 11.Lab Manual 9 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>11.Lab Manual 9</strong><small>11.Lab Manual 9.pdf</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+              </div>
+            </article>
+            <article class="category-card" id="fcs-extras" style="grid-column: 1 / -1;">
+              <div class="category-label"><h4>Extra's</h4><span>✎</span></div>
+              <p>Keep concise revision pages and key definitions together.</p>
+              <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <a class="manual-row" href="study-files/FCS/short notes/Short-Notes_Units 1-2.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open Short-Notes_Units 1-2 in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>Short Notes Units (1-2)</strong><small>Short-Notes_Units 1-2</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/short notes/FCS-Linux-Study-Notes.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open FCS-Linux-Study-Notes in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>FCS Linux Study Notes</strong><small>FCS-Linux-Study-Notes</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/FCS/short notes/Linux_All_Commands_Simple_Words.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open Linux_All_Commands_Simple_Words.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                    <span><strong>Linux all Commands in Simple Words.pdf</strong><small>Linux_All_Commands_Simple_Words.pdf</small></span>
+                    <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+              </div>  
+            </article>
+            
+            
+
+</div>
+        </section>
+
+        <section class="subject-detail" id="iwt">
+          <div class="subject-title"><span class="subject-badge">IWT</span><div><h3>IWT resources</h3><p>Notes and resources for your web topics.</p></div></div>
+          <nav class="subject-menu" aria-label="IWT resource categories"><a href="#iwt-notes">1. Notes</a><a href="#iwt-html">2. HTML codes</a><a href="#iwt-extras">3. Extra's</a></nav>
+          <div class="category-grid">
+            <article class="category-card" id="iwt-notes" style="grid-column: 1 / -1;">
+            <div class="category-label"><h4>Notes</h4><span>▤</span></div>
+            <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">                
+              <a class="manual-row" href="study-files/IWT/Notes/1.1_PPT_Dr. Kamal_Updated.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1.1_PPT_Dr. Kamal_Updated in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>1.1_PPT_Dr. Kamal_Updated</strong><small>1.1_PPT_Dr. Kamal_Updated</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/Notes/2. Unit 2_Dr Neeraj_updated.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2. Unit 2_Dr Neeraj_updated in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>2. Unit 2_Dr Neeraj_updated</strong><small>2. Unit 2_Dr Neeraj_updated</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/Notes/3. Unit 3_DrRenuPopli_UpdatedPPT.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 3. Unit 3_DrRenuPopli_UpdatedPPT in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>3. Unit 3_DrRenuPopli_Updated</strong><small>3. Unit 3_DrRenuPopli_Updated</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/Notes/4. Unit 4_PPT IWT.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 4. Unit 4_PPT IWT in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>4. Unit 4_PPT IWT</strong><small>4. Unit 4_PPT IWT</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/Notes/5.Unit 5. Dr. Vikas Lamba.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 4. 5.Unit 5. Dr. Vikas Lamba in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>5.Unit 5. Dr. Vikas Lamba</strong><small>5.Unit 5. Dr. Vikas Lamba.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/Notes/6.UI AND UX Q.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 6.UI AND UX Q in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>6.UI AND UX Q</strong><small>6.UI AND UX Q.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/Notes/7.Unit 6 Dr. Abhishek Khanna.pdf" aria-label="Open 7.Unit 6 Dr. Abhishek Khanna in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>7.Unit 6 Dr. Abhishek Khanna</strong><small>7.Unit 6 Dr. Abhishek Khanna.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+            </div>
+          </article>
+            <article class="category-card" id="iwt-html" style="grid-column: 1 / -1;">
+            <div class="category-label"><h4>HTML codes</h4><span>✎</span></div>
+            <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <a class="manual-row" href="study-files/IWT/HTML/1.HTML meta charset and Character Encodings.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1.HTML meta charset and Character Encodings in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>1.HTML meta charset and Character Encodings</strong><small>1.HTML meta charset and Character Encodings</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/2.HTML5 Semantic Tags with Examples.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2.HTML5 Semantic Tags with Examples in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>2.HTML5 Semantic Tags with Examples</strong><small>2.HTML5 Semantic Tags with Examples</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/3.HTML image.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 11. 3.HTML image in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>3.HTML image</strong><small>3.HTML image</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/4.HTML Text Formatting Elements.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 4.HTML Text Formatting Elements in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>4.HTML Text Formatting Elements</strong><small>4.HTML Text Formatting Elements</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/5.HTML Comments.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 5.HTML Comments in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>5.HTML Comments</strong><small>5.HTML Comments</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/6.HTML Tables.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 6.HTML Tables in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>6.HTML Tables</strong><small>6.HTML Tables</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/7.HTML Form notes.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 7.HTML Form notes in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>7.HTML Form notes</strong><small>7.HTML Form notes</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/8.HTML Forms.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 8.HTML Forms in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>8.HTML Forms</strong><small>8.HTML Forms</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/HTML/9.HTML Input Types and Attributes.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 9.HTML Input Types and Attributes in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>9.HTML Input Types and Attributes</strong><small>9.HTML Input Types and Attributes</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+            </div>
+            </article>
+            <article class="category-card" id="iwt-extras" style="grid-column: 1 / -1;">
+            <div class="category-label"><h4>Extra's</h4><span>✎</span></div>
+            <p>Keep concise revision pages and key definitions together.</p>
+            <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <a class="manual-row" href="study-files/IWT/Extras/1.CAT3 IWT Notes.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1.CAT3 IWT Notes in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>1.CAT3 IWT Notes</strong><small>1.CAT3 IWT Notes.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/IWT/Extras/2.CAT3 IWT MCQ Ques bank.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2.CAT3 IWT MCQ Ques bank in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>2.CAT3 IWT MCQ Ques bank</strong><small>2.CAT3 IWT MCQ Ques bank.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="https://share.gemini.google/MvRPjl35ou8S" target="_blank" rel="noopener noreferrer" aria-label="Open https://share.gemini.google/MvRPjl35ou8S in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>Real time quiz for CAT 3</strong><small>Real time quiz</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+            </article>
+
+</div>
+        </section>
+
+        <section class="subject-detail" id="lac">
+          <div class="subject-title"><span class="subject-badge">LAC</span><div><h3>LAC resources</h3><p>Questions for LAC revision and practice.</p></div></div>
+          <nav class="subject-menu" aria-label="LAC resource categories"><a href="#lac-questions">1. Questions</a><a href="#lac-extras">2. Extra's</a></nav>
+          <div class="category-grid">
+            <article class="category-card" id="lac-questions" style="grid-column: 1 / -1;">
+              <div class="category-label"><h4>Questions</h4><span>?</span></div>
+              <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <a class="manual-row" href="study-files/LAC/Notes/1.Higher Engineering Mathematics by B V Ramana (2018).pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 1.Higher Engineering Mathematics by B V Ramana (2018) in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>1.Higher Engineering Mathematics by B V Ramana (2018)</strong><small>1.Higher Engineering Mathematics by B V Ramana (2018)</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/2.Partial Derivative MCQ's(1).pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 2.Partial Derivative MCQ's(1) in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>2.Partial Derivative MCQ's(1)</strong><small>2.Partial Derivative MCQ's(1)</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/3.Question Bank.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 3.Question Bank in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>3.Question Bank</strong><small>3.Question Bank</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/4.PD question Bank.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 4.PD question Bank in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>4.PD question Bank</strong><small>4.PD question Bank</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/5.26APS1101 - Linear Algebra and Calculus -CSE-Batch 2026.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 5.26APS1101 - Linear Algebra and Calculus -CSE-Batch 2026 in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>5.Linear Algebra and Calculus -CSE-Batch 2026</strong><small>5.Linear Algebra and Calculus -CSE-Batch 2026</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/6.Question bank_CAT-1_Partial Derivatives.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 6.Question bank_CAT-1_Partial Derivatives in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>6.Question bank_CAT-1_Partial Derivatives</strong><small>6.Question bank_CAT-1_Partial Derivatives</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/7.MCQ Partial Differentiation.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 7.MCQ Partial Differentiation in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>7.MCQ Partial Differentiation</strong><small>7.MCQ Partial Differentiation</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/8.CAT-2 Ques Bank with Ans Key.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 8.CAT-2 Ques Bank with Ans Key.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>8.CAT-2 Ques Bank with Ans Key</strong><small>8.CAT-2 Ques Bank with Ans Key.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/9.Solution integrals.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 9.Solution integrals.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>9.Solution integrals</strong><small>9.Solution integrals.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/10.multiple.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 10.multiple.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>10.multiple</strong><small>10.multiple.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/11.mI.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 11.mI.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>11.mI</strong><small>11.mI.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/12.Volume_Examples.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 7.MCQ 12.Volume_Examples.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>12.Volume_Examples</strong><small>12.Volume_Examples.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/13.Center of Mass.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 13.Center of Mass.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>13.Center of Mass</strong><small>13.Center of Mass.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/14.solved-problems-in-multiple-integrals.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 14.solved-problems-in-multiple-integrals.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>14.solved-problems-in-multiple-integrals</strong><small>14.solved-problems-in-multiple-integrals.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/15.Multiple Integrals_MCQ's.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 15.Multiple Integrals_MCQ's.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>15.Multiple Integrals_MCQ's</strong><small>15.Multiple Integrals_MCQ's.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+                <a class="manual-row" href="study-files/LAC/Notes/16.CAT-3 Ques Bank with Ans Key.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open 16.CAT-3 Ques Bank with Ans Key in a new tab" style="color: inherit; text-decoration: none;">
+                  <span><strong>16.CAT-3 Ques Bank with Ans Key</strong><small>16.CAT-3 Ques Bank with Ans Key.pdf</small></span>
+                  <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+                </a>
+              </div>
+            </article>
+            <article class="category-card" id="lac-extras" style="grid-column: 1 / -1;">
+              <div class="category-label"><h4>Extra's</h4><span>✎</span></div>
+              <p>Keep concise revision pages and key definitions together.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+        <section class="subject-detail" id="cho">
+          <div class="subject-title"><span class="subject-badge">CHO</span><div><h3>CHO resources</h3><p>CHO's of All subjects</p></div></div>
+          <nav class="subject-menu" aria-label="CHO resource categories"><a href="#cho-pdfs">CHO's</a></nav>
+          <div class="category-grid">
+            <article class="category-card" id="cho-pdfs" style="grid-column: 1 / -1;">
+            <div class="category-label"><h4>PDFs</h4><span>▤</span></div>
+            <div class="manual-list" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <a class="manual-row" href="study-files/CHO/CHO-(SPC)Structured Programming Concepts.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open CHO-(SPC)Structured Programming Concepts in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>CHO-(SPC)Structured Programming Concepts</strong><small>CHO-(SPC)Structured Programming Concepts</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/CHO/CHO-(FCS)Foundations of Computer Science.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open CHO-(FCS)Foundations of Computer Science in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>CHO-(FCS)Foundations of Computer Science</strong><small>CHO-(FCS)Foundations of Computer Science</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/CHO/CHO-(IWT)Introduction to Web Technologies.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open CHO-(IWT)Introduction to Web Technologies in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>CHO-(IWT)Introduction to Web Technologies</strong><small>CHO-(IWT)Introduction to Web Technologies</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+              <a class="manual-row" href="study-files/CHO/CHO-(LAC)Linear Algebra and Calculus.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open CHO-(LAC)Linear Algebra and Calculus.pdf in a new tab" style="color: inherit; text-decoration: none;">
+                <span><strong>CHO-(LAC)Linear Algebra and Calculus.pdf</strong><small>CHO-(LAC)Linear Algebra and Calculus.pdf</small></span>
+                <span style="flex: 0 0 auto; color: #477454; font-size: .75rem; font-weight: 850;">Open PDF ↗</span>
+              </a>
+            </div>
+            </article>
+          </div>
+        </section>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner"><span>© <span id="year"></span> StudyDesk · Made for curious learners.</span><nav class="footer-links" aria-label="Footer navigation"><a href="#top">Back to top ↑</a><a href="#subjects">Subjects</a></nav></div>
+  </footer>
+
+  <script>
+    // The search filters subject and resource cards by the words in data-search.
+    const searchInput = document.getElementById('library-search');
+    const clearSearch = document.getElementById('clear-search');
+    const searchStatus = document.getElementById('search-status');
+    const filterNote = document.getElementById('filter-note');
+    const searchableItems = [...document.querySelectorAll('.searchable')];
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function runSearch() {
+      const query = searchInput.value.trim().toLowerCase();
+      let matches = 0;
+      searchableItems.forEach((item) => {
+        const haystack = `${item.dataset.search || ''} ${item.textContent}`.toLowerCase();
+        const show = !query || haystack.includes(query);
+        item.classList.toggle('hidden-by-search', !show);
+        if (show) matches += 1;
+      });
+      searchStatus.textContent = query
+        ? `${matches} ${matches === 1 ? 'resource matches' : 'resources match'} “${searchInput.value.trim()}”.`
+        : 'Try “SPC”, “Linux” or “LAC”.';
+      filterNote.textContent = query
+        ? 'Search checks subject names and resource descriptions. Clear the search to see the full library.'
+        : '8 quick links across your subjects. Open a subject card to browse its resources.';
+    }
+    searchInput.addEventListener('input', runSearch);
+    clearSearch.addEventListener('click', () => {
+      searchInput.value = '';
+      runSearch();
+      searchInput.focus();
+    });
+  </script>
+  <script>
+    const cardToggleStyles = document.createElement('style');
+    cardToggleStyles.textContent = `
+      #spc .category-label,
+      #fcs .category-label,
+      #iwt .category-label,
+      #lac .category-label,
+      #cho .category-label {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 8px;
+      }
+      #spc .category-label > span,
+      #fcs .category-label > span,
+      #iwt .category-label > span,
+      #lac .category-label > span,
+      #cho .category-label > span {
+        margin-left: auto;
+      }
+      /* Expand / Collapse controls: keep their labels readable without hover */
+      button.resource-toggle,
+      button.resource-toggle:link,
+      button.resource-toggle:visited {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 auto !important;
+        min-height: 28px !important;
+        border: 1px solid #b8cdbd !important;
+        border-radius: 999px !important;
+        padding: 5px 10px !important;
+        background: #edf5ed !important;
+        color: #174e43 !important;
+        -webkit-text-fill-color: #174e43 !important;
+        font-family: inherit !important;
+        font-size: .72rem !important;
+        font-weight: 800 !important;
+        line-height: 1.35 !important;
+        text-decoration: none !important;
+        text-shadow: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        cursor: pointer !important;
+      }
+      button.resource-toggle:hover {
+        background: #dff0e4 !important;
+        color: #123c34 !important;
+        -webkit-text-fill-color: #123c34 !important;
+      }
+      body.dark-mode button.resource-toggle,
+      body.dark-mode button.resource-toggle:link,
+      body.dark-mode button.resource-toggle:visited {
+        border-color: #547064 !important;
+        background: #29483b !important;
+        color: #f0f7f2 !important;
+        -webkit-text-fill-color: #f0f7f2 !important;
+      }
+      body.dark-mode button.resource-toggle:hover {
+        background: #365b49 !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+      }
+      .resource-toggle:focus-visible {
+        outline: 3px solid #8ebf67;
+        outline-offset: 2px;
+      }
+      .category-card.is-collapsed { min-height: 0; }
+      .category-card.is-collapsed > :not(.category-label) { display: none; }
+    `;
+    document.head.append(cardToggleStyles);
+
+    function createResourceToggle(card, title) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'resource-toggle';
+      button.style.setProperty('color', '#174e43', 'important');
+      button.style.setProperty('-webkit-text-fill-color', '#174e43', 'important');
+      button.style.setProperty('opacity', '1', 'important');
+      button.style.setProperty('visibility', 'visible', 'important');
+      button.textContent = 'Collapse';
+      button.setAttribute('aria-expanded', 'true');
+      button.setAttribute('aria-controls', card.id);
+      button.setAttribute('aria-label', 'Collapse ' + title + ' section');
+      button.addEventListener('click', () => {
+        const collapsed = card.classList.toggle('is-collapsed');
+        button.setAttribute('aria-expanded', String(!collapsed));
+        button.textContent = collapsed ? 'Expand' : 'Collapse';
+        button.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + title + ' section');
+      });
+      return button;
+    }
+
+    ['spc', 'fcs', 'iwt', 'lac', 'cho'].forEach((subjectId) => {
+      const subject = document.getElementById(subjectId);
+      if (!subject) return;
+      subject.querySelectorAll('.category-grid > .category-card').forEach((card) => {
+        const label = card.querySelector('.category-label');
+        const title = label && label.querySelector('h4')?.textContent.trim();
+        if (label && title) label.append(createResourceToggle(card, title));
+      });
+    });
+  </script>
+    <script>
+    // Dark and Light Mode
+
+    const themeToggle = document.getElementById('theme-toggle');
+
+    // Load previously saved theme
+    const savedTheme = localStorage.getItem('studydesk-theme');
+
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    // Update button text
+    function updateThemeButton() {
+      if (document.body.classList.contains('dark-mode')) {
+        themeToggle.textContent = '☀️ Light Mode';
+      } else {
+        themeToggle.textContent = '🌙 Dark Mode';
+      }
+    }
+
+    updateThemeButton();
+
+    function updateResourceToggleTheme() {
+      document.querySelectorAll('button.resource-toggle').forEach((button) => {
+        const dark = document.body.classList.contains('dark-mode');
+        const textColor = dark ? '#f0f7f2' : '#174e43';
+        button.style.setProperty('color', textColor, 'important');
+        button.style.setProperty('-webkit-text-fill-color', textColor, 'important');
+      });
+    }
+
+    updateResourceToggleTheme();
+
+    // Switch theme when button is clicked
+    themeToggle.addEventListener('click', () => {
+
+      document.body.classList.toggle('dark-mode');
+
+      const isDark = document.body.classList.contains('dark-mode');
+
+      localStorage.setItem(
+        'studydesk-theme',
+        isDark ? 'dark' : 'light'
+      );
+
+      updateThemeButton();
+      updateResourceToggleTheme();
+
+    });
+  </script>
+</body>
+</html>
